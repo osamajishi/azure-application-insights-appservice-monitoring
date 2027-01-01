@@ -1,81 +1,50 @@
-# Working with Application Insights
+# Monitoring an App Service Web App with Application Insights
 
-Comprehensive detailing the architecture, provisioning, and configuration of **Application Insights** integrated with **Azure App Service** and a **Log Analytics Workspace**. The deployment monitors web application telemetry, requests, response times, and failure rates.
+## Objective
 
----
+Deploy a Linux App Service web app with workspace-based Application Insights and a Log Analytics workspace, then validate the monitoring relationship and the running web app.
 
-## 1. Architecture & Provisioned Resources
+## Resources Created
 
-### Core Infrastructure Topology
+- Application Insights `MyWebapp0`, workspace-based, 90 day retention, East US
+- Log Analytics workspace `loganalytics`, PerGB2018 pricing tier, 30 day retention
+- App Service `mywebapp`, Basic B1, Linux
+- App Service plan, Basic B1, 1 instance
 
-| Resource Type | Resource Name | Specification / Tier | Region / Location |
-| :--- | :--- | :--- | :--- |
-| **Application Insights** | `MyWebapp0` | Workspace-based, 90-Day Retention | East US |
-| **Log Analytics Workspace** | `loganalytics` | PerGB2018 Pricing Tier, 30-Day Retention | East US |
-| **App Service** | `mywebapp` | Basic Tier (`B1`), Linux OS | East US |
-| **App Service Plan** | `ASP-lab35722...` | Basic (`B1`), 1 Instance | East US |
+![Resource group resources](images/01-resource-group-resources.png)
 
----
+## Implementation
 
-### Provisioned Environment Validation
+### 1. Review Application Insights
 
-![Resource Group Inventory](images/resources.png)
+Opened `MyWebapp0` and reviewed the failed requests, server response time, server requests, and availability charts, with telemetry stored in the `loganalytics` workspace.
 
-*Resource group overview confirming successful deployment of the App Service plan, Log Analytics workspace, App Service web app, and Application Insights instance.*
+![Application Insights overview](images/02-application-insights-overview.png)
 
-![Resource Visualizer Topology](images/validation.png)
+### 2. Review the Log Analytics workspace
 
-*Resource visualizer showing the monitoring relationship between Application Insights and the Log Analytics workspace.*
+Reviewed `loganalytics` and confirmed the pay-as-you-go pricing tier and active status for ingesting telemetry logs and metrics.
 
----
+![Log Analytics workspace](images/03-log-analytics-workspace.png)
 
-## 2. Step-by-Step Implementation
+### 3. Verify the App Service web app
 
-### Step 1: Inspect Application Insights Overview
+Reviewed `mywebapp` and confirmed it was running on Linux with the `mcr.microsoft.com/appsvc/staticsite:latest` container image and its default Azurewebsites domain.
 
-Inspected the provisioned Application Insights instance (`MyWebapp0`) to review essential configuration parameters, connection strings, instrumentation keys, and live telemetry charts for failed requests, server response times, server requests, and availability.
+![App Service overview](images/04-app-service-overview.png)
 
-* **Instrumentation Key:** `380de6f3-6918-4283-9957-70274696500f`
-* **Logs Workspace:** `loganalytics`
+## Validation
 
-![Application Insights Overview](images/insights-webapp.png)
+The resource visualizer showed `MyWebapp0` connected to the `loganalytics` workspace. Browsing to the web app default domain returned the Nginx welcome page, confirming the app was running and reachable.
 
-*Viewing telemetry metrics and connection properties for Application Insights.*
+![Resource visualizer](images/05-resource-visualizer.png)
 
----
+![Validate Nginx web app](images/06-validate-nginx-web-app.png)
 
-### Step 2: Review Log Analytics Workspace Configuration
+## Key Learnings
 
-Inspected the central Log Analytics workspace (`loganalytics`) used for ingesting telemetry logs, query analytics, and system metrics.
-
-* **Workspace ID:** `77020f09-a69a-4162-b523-ff5a255c1138`
-* **Pricing Tier:** Pay-as-you-go
-
-![Log Analytics Workspace Overview](images/log-analytics.png)
-
-*Inspecting workspace essentials, status, and management options in Log Analytics.*
-
----
-
-### Step 3: Verify Azure App Service Deployment
-
-Checked the configuration properties and runtime status of the target App Service web app (`mywebapp`) hosting the containerized application.
-
-* **Default Domain:** `mywebapp-d6bkggeqcpe2dzg2.eastus-01.azurewebsites.net`
-* **Runtime:** Linux Container (`mcr.microsoft.com/appsvc/staticsite:latest`)
-
-![App Service Overview](images/webapp.png)
-
-*Reviewing App Service properties, domain settings, and deployment center details.*
-
----
-
-### Step 4: Validate End-to-End Web Application Access
-
-Accessed the default domain endpoint of the web app via a browser to ensure the containerized Nginx application is running and accessible.
-
-* **Endpoint URL:** `https://mywebapp-d6bkggeqcpe2dzg2.eastus-01.azurewebsites.net`
-
-![Verify Nginx Welcome Page](images/verify-nginx.png)
-
-*Browser validation displaying the default Nginx welcome page served through the App Service.*
+- Workspace-based Application Insights
+- Log Analytics workspace retention and pricing tiers
+- Application Insights request, response time, and availability charts
+- Linux container App Service deployment
+- Validating a web app through its default domain
